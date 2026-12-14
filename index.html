@@ -709,9 +709,9 @@
         background: var(--brick);
         color: var(--white);
       }
-    #tabs{max-width:428px;margin:16px auto 0;width:calc(100% - 32px)}
-.host-mode #tabs{max-width:none;width:auto;margin:16px clamp(12px,3vw,40px) 0}
-.tabrow{display:flex;gap:6px;padding:8px 10px 0;background:var(--warm)}
+    .tabrow{display:flex;gap:6px;width:100%;padding:10px 10px 0;background:var(--warm);border-bottom:var(--line)}
+.pass>.tabrow{width:auto;margin:0 -22px}
+#hostForm>.tabrow{width:auto;margin:-16px -18px 16px}
 .tabrow button{flex:1;max-width:260px;border-radius:10px 10px 0 0;border-bottom:0;box-shadow:none;background:var(--silver);font-size:14px;padding:8px 6px}
 .tabrow button[aria-selected=true]{background:var(--white);box-shadow:inset 0 4px 0 var(--brick)}
 #entry{padding-top:16px}
@@ -742,13 +742,10 @@
 </style>
   </head>
   <body>
-    <nav id="tabs" class="win">
-  <div class="bar"><span>XMAS_CLUBHOUSE</span><span aria-hidden="true">_ □ ×</span></div>
-  <div class="tabrow" role="tablist">
+    <div class="tabrow" id="tabrow" role="tablist">
     <button role="tab" id="tab1" aria-selected="true">[01] 🎁 交換禮物</button>
     <button role="tab" id="tab2" aria-selected="false">[02] ⚾ 板凳區幹話牆</button>
   </div>
-</nav>
 <main id="entry">
       <div class="win pass">
         <div class="bar">
@@ -1284,8 +1281,7 @@
       let tab = 1, registered = false;
       function view() {
         const open = !!hostKey, host = $("isHost").checked;
-        document.body.classList.toggle("host-mode", open);
-        $("entry").hidden = open;
+                $("entry").hidden = open;
         $("board").hidden = !open || tab !== 1;
         $("tactic").hidden = !open || tab !== 2;
         $("form").parentElement.hidden = host || tab !== 1 || registered;
@@ -1294,10 +1290,18 @@
         document.querySelector(".host").hidden = tab === 1 && registered;
         $("tab1").setAttribute("aria-selected", tab === 1);
         $("tab2").setAttribute("aria-selected", tab === 2);
+        // 頁籤列移到目前顯示的視窗標題列下方
+        const win = open
+          ? (tab === 1 ? $("board") : $("tactic")).querySelector(".win")
+          : host ? $("hostForm")
+          : tab === 2 ? $("wishPad")
+          : registered ? $("done") : $("form").parentElement;
+        win.querySelector(".bar").after($("tabrow"));
       }
       function tick() { tab === 1 ? sync() : syncWishes(); }
       [1, 2].forEach((n) => ($("tab" + n).onclick = () => {
         tab = n; view();
+        $("tab" + n).focus();
         if (hostKey) tick();
       }));
 
@@ -1311,6 +1315,7 @@
       }
       const randomColor = () => pick(dots[Math.floor(Math.random() * 3)]);
       dots.forEach((d) => (d.onclick = () => pick(d)));
+      view();
       randomColor();
       $("wish").oninput = () => ($("wcount").textContent = $("wish").value.length + " / 10");
       $("wishForm").onsubmit = async (e) => {
