@@ -709,10 +709,47 @@
         background: var(--brick);
         color: var(--white);
       }
-    </style>
+    #tabs{max-width:428px;margin:16px auto 0;width:calc(100% - 32px)}
+.host-mode #tabs{max-width:none;width:auto;margin:16px clamp(12px,3vw,40px) 0}
+.tabrow{display:flex;gap:6px;padding:8px 10px 0;background:var(--warm)}
+.tabrow button{flex:1;max-width:260px;border-radius:10px 10px 0 0;border-bottom:0;box-shadow:none;background:var(--silver);font-size:14px;padding:8px 6px}
+.tabrow button[aria-selected=true]{background:var(--white);box-shadow:inset 0 4px 0 var(--brick)}
+#entry{padding-top:16px}
+#wishPad{overflow:visible;background:var(--paper)}
+#wishPad>.bar{border-radius:11px 11px 0 0}
+#wishForm{padding:22px}
+.note{padding:28px 16px 10px;margin-bottom:16px;border:var(--line);box-shadow:var(--shadow);background:var(--c,#F3E3A2);text-align:right}
+.note input[type=text]{border:0;border-bottom:var(--line);border-radius:0;background:transparent;font-size:17px;font-weight:700;text-align:center;padding:10px 0}
+.dots{display:flex;justify-content:center;gap:18px;margin-bottom:18px}
+.dots button{width:38px;height:38px;padding:0;background:var(--c)}
+.dots button[aria-pressed=true]{outline:3px solid var(--pine);outline-offset:3px}
+#tactic{padding:12px clamp(12px,3vw,40px) 24px}
+#tactic .bar{align-items:center}
+#tactic .bar button{padding:0 10px;box-shadow:none;font-size:12px}
+.field{position:relative;min-height:calc(100vh - 190px);padding:28px 24px;background:linear-gradient(#3D5A4C14 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#3D5A4C14 1px,transparent 1px) 0 0/28px 28px,var(--paper)}
+.field>svg{position:absolute;pointer-events:none}
+.map{inset:0;width:100%;height:100%;opacity:.4;fill:none;stroke:var(--pine);stroke-width:2}
+.holly{width:90px;top:6px;left:6px}.holly.r{left:auto;right:6px;scale:-1 1}
+#wempty{position:relative;text-align:center;padding-top:30vh;font-weight:700}
+.notes{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+@media(max-width:900px){.notes{grid-template-columns:repeat(2,1fr)}}
+.wn{position:relative;display:grid;place-items:center;min-height:clamp(100px,16vh,170px);padding:22px 10px 10px;border:var(--line);box-shadow:var(--shadow);background:var(--c);rotate:var(--r);margin-top:var(--y);font:900 clamp(20px,2.1vw,36px)/1.4 'Noto Serif TC',serif;text-align:center;overflow-wrap:anywhere;animation:breathe 4s ease-in-out infinite}
+.wn::before{content:'';position:absolute;top:-14px;left:calc(50% - 15px);width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 40%,#C9CED6);border:2px dashed var(--brick);box-shadow:0 0 0 1.5px var(--ink),2px 4px 5px #0005}
+.wn b{position:absolute;top:-8px;right:-8px;padding:0 8px;background:var(--brick);color:#fff;border:var(--line);font:700 13px var(--mono);animation:blink .6s 6 alternate}
+@keyframes breathe{50%{translate:0 -4px}}
+@keyframes blink{to{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.wn,.wn b{animation:none}}
+</style>
   </head>
   <body>
-    <main id="entry">
+    <nav id="tabs" class="win">
+  <div class="bar"><span>XMAS_CLUBHOUSE</span><span aria-hidden="true">_ □ ×</span></div>
+  <div class="tabrow" role="tablist">
+    <button role="tab" id="tab1" aria-selected="true">[01] 🎁 交換禮物</button>
+    <button role="tab" id="tab2" aria-selected="false">[02] ⚾ 板凳區幹話牆</button>
+  </div>
+</nav>
+<main id="entry">
       <div class="win pass">
         <div class="bar">
           <span>XMAS_DRAFT_2026.EXE</span><span aria-hidden="true">_ □ ×</span>
@@ -771,7 +808,20 @@
         <h1>請等候遊戲開始<br /></h1>
         <p><small>HOLIDAY SERIES 2026</small></p>
       </div>
-      <div class="host">
+      <div id="wishPad" class="win" hidden>
+    <div class="bar"><span>STICKY_NOTE.EXE</span><span aria-hidden="true">_ □ ×</span></div>
+    <form id="wishForm">
+      <div class="note" id="note"><input type="text" id="wish" maxlength="10" placeholder="有話直說／偷嗆隊友（10字內）" aria-label="留言" autocomplete="off" required><small id="wcount">0 / 10</small></div>
+      <div class="dots">
+        <button type="button" style="--c:#F3E3A2" data-c="#F3E3A2" aria-label="奶油黃"></button>
+        <button type="button" style="--c:#D8E4DD" data-c="#D8E4DD" aria-label="松綠"></button>
+        <button type="button" style="--c:#EBD5D1" data-c="#EBD5D1" aria-label="磚紅粉"></button>
+      </div>
+      <button class="wide" id="wsend">貼上戰術白板</button>
+      <p id="wmsg" role="status"></p>
+    </form>
+  </div>
+  <div class="host">
         <label class="switch"
           ><input
             type="checkbox"
@@ -808,7 +858,23 @@
       <div id="wall"></div>
     </section>
 
-    <div id="confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle" hidden>
+    <section id="tactic" hidden>
+  <div class="win">
+    <div class="bar"><span>TACTICAL_WHITEBOARD.EXE</span><span id="wstatus" role="status"></span><button id="wfull">⛶ 全螢幕</button></div>
+    <div class="field">
+      <svg class="map" viewBox="0 0 1000 600" aria-hidden="true">
+        <path d="M500 560L60 200Q500-130 940 200ZM500 530L330 390L500 250L670 390Z"/>
+        <g stroke="#B5493A"><circle cx="500" cy="390" r="34"/><path d="M484 388h32"/><path d="M485 545h30v14l-15 14-15-14zM318 378h24v24h-24zM488 238h24v24h-24zM658 378h24v24h-24z"/><path stroke-dasharray="10 9" d="M530 540Q660 490 690 420M680 350Q630 270 530 240M460 245Q300 180 230 230M230 230l8-22M230 230l23 2M530 240l20-10M530 240l12 19"/></g>
+      </svg>
+      <svg class="holly" viewBox="0 0 90 60" aria-hidden="true"><path d="M45 40Q20 5 5 25q15 2 10 14 12-6 30 1Q55 5 80 10q-8 10 2 18-18-2-37 12" fill="#3D5A4C"/><g fill="#B5493A"><circle cx="42" cy="44" r="6"/><circle cx="53" cy="41" r="6"/><circle cx="49" cy="52" r="6"/></g></svg>
+      <svg class="holly r" viewBox="0 0 90 60" aria-hidden="true"><path d="M45 40Q20 5 5 25q15 2 10 14 12-6 30 1Q55 5 80 10q-8 10 2 18-18-2-37 12" fill="#3D5A4C"/><g fill="#B5493A"><circle cx="42" cy="44" r="6"/><circle cx="53" cy="41" r="6"/><circle cx="49" cy="52" r="6"/></g></svg>
+      <p id="wempty">白板還是空的，快叫板凳區開嗆！</p>
+      <div class="notes" id="notes"></div>
+    </div>
+  </div>
+</section>
+
+<div id="confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle" hidden>
       <div class="win">
         <div class="bar">
           <span>CONFIRM_OPEN</span><span aria-hidden="true">_ □ ×</span>
@@ -914,9 +980,8 @@
         $("msg").textContent = "上傳中，需要幾秒鐘，請勿關閉畫面…";
         try {
           await post({ action: "register", name, keywords, image: photo });
-          $("form").parentElement.hidden = true;
-          $("done").hidden = false;
-          document.querySelector(".host").hidden = true;
+          registered = true;
+          view();
         } catch (err) {
           $("msg").textContent = "送出失敗：" + err.message + "。請稍後再試。";
           $("send").disabled = false;
@@ -1170,7 +1235,7 @@
       $("isHost").onchange = (e) => {
         const host = e.target.checked;
         $("hostForm").hidden = !host;
-        $("form").parentElement.hidden = host;
+        view();
         $("pass").value = "";
         $("hostMsg").textContent = "";
         if (host) $("pass").focus();
@@ -1195,10 +1260,10 @@
           if (!j.ok) throw new Error(j.error);
           hostKey = key;
           $("pass").value = "";
-          $("entry").hidden = true;
-          $("board").hidden = false;
           render(j.items);
-          setInterval(sync, 5000);
+          view();
+          if (tab === 2) syncWishes();
+          setInterval(tick, 5000);
         } catch (err) {
           $("hostMsg").textContent = "無法登入：" + err.message;
           btn.disabled = false;
@@ -1213,6 +1278,123 @@
         r ? r.catch(fail) : fail();
       };
       $("reload").onclick = sync;
+
+      /* 頁籤與畫面切換 */
+      const MAX_WISHES = 20;
+      let tab = 1, registered = false;
+      function view() {
+        const open = !!hostKey, host = $("isHost").checked;
+        document.body.classList.toggle("host-mode", open);
+        $("entry").hidden = open;
+        $("board").hidden = !open || tab !== 1;
+        $("tactic").hidden = !open || tab !== 2;
+        $("form").parentElement.hidden = host || tab !== 1 || registered;
+        $("done").hidden = host || tab !== 1 || !registered;
+        $("wishPad").hidden = host || tab !== 2;
+        document.querySelector(".host").hidden = tab === 1 && registered;
+        $("tab1").setAttribute("aria-selected", tab === 1);
+        $("tab2").setAttribute("aria-selected", tab === 2);
+      }
+      function tick() { tab === 1 ? sync() : syncWishes(); }
+      [1, 2].forEach((n) => ($("tab" + n).onclick = () => {
+        tab = n; view();
+        if (hostKey) tick();
+      }));
+
+      /* 隊員留言 */
+      const dots = [...document.querySelectorAll(".dots button")];
+      let color;
+      function pick(dot) {
+        color = dot.dataset.c;
+        $("note").style.setProperty("--c", color);
+        dots.forEach((d) => d.setAttribute("aria-pressed", d === dot));
+      }
+      const randomColor = () => pick(dots[Math.floor(Math.random() * 3)]);
+      dots.forEach((d) => (d.onclick = () => pick(d)));
+      randomColor();
+      $("wish").oninput = () => ($("wcount").textContent = $("wish").value.length + " / 10");
+      $("wishForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const message = $("wish").value.trim();
+        if (!message || $("wsend").disabled) return;
+        $("wsend").disabled = $("wish").readOnly = true;
+        $("wmsg").textContent = "傳送中…";
+        const fly = $("note").animate(
+          [{ transform: "none", opacity: 1 }, { transform: "translateY(-70vh) rotate(9deg)", opacity: 0 }],
+          { duration: 600, easing: "ease-in", fill: "forwards" }
+        );
+        try {
+          await post({ type: "wishes", action: "wish", message, color });
+          for (let i = 3; i > 0; i--) {
+            $("wmsg").textContent = `已成功貼上大螢幕！${i} 秒後可再貼一張`;
+            await wait(1000);
+          }
+          $("wish").value = "";
+          $("wish").oninput();
+          randomColor();
+          $("wmsg").textContent = "";
+        } catch (err) {
+          $("wmsg").textContent = "沒貼成功：" + err.message + "。請再送一次。";
+        }
+        fly.cancel();
+        $("wsend").disabled = $("wish").readOnly = false;
+      };
+
+      /* 戰術白板 */
+      const notes = new Map();
+      let wbusy = false, wloaded = false;
+      function makeNote(w, fresh) {
+        const el = document.createElement("div");
+        el.className = "wn";
+        el.textContent = w.message;
+        el.style.setProperty("--c", w.color);
+        el.style.setProperty("--r", ((w.id * 47) % 7) - 3 + "deg");
+        el.style.setProperty("--y", ((w.id * 29) % 17) - 8 + "px");
+        if (fresh) {
+          const tag = document.createElement("b");
+          tag.textContent = "NEW";
+          el.append(tag);
+          setTimeout(() => tag.remove(), 4000);
+        }
+        notes.set(w.id, el);
+        return el;
+      }
+      function renderWishes(items) {
+        const latest = items.slice(-MAX_WISHES), keep = new Set(latest.map((w) => w.id));
+        const gone = [];
+        notes.forEach((el, id) => {
+          if (!keep.has(id)) { gone.push(el); notes.delete(id); }
+        });
+        const added = latest.filter((w) => !notes.has(w.id));
+        added.forEach((w) => {
+          const el = makeNote(w, wloaded), old = gone.shift();
+          const enter = () => wloaded && el.animate(
+            [{ scale: 1.6, opacity: 0 }, { scale: 0.92, opacity: 1 }, { scale: 1 }], 350);
+          if (!old) { $("notes").append(el); enter(); return; }
+          old.animate([{ opacity: 1 }, { opacity: 0, scale: 0.8 }], { duration: 400, fill: "forwards" })
+            .onfinish = () => { old.replaceWith(el); enter(); };
+        });
+        gone.forEach((el) => el.remove());
+        if (wloaded && added.length && ac) noise(ac.currentTime, 0.09, 0.7, "lowpass", 900);
+        wloaded = true;
+        $("wempty").hidden = latest.length > 0;
+      }
+      async function syncWishes() {
+        if (wbusy) return;
+        wbusy = true;
+        try {
+          const j = await (await fetch(GAS_URL + "?type=wishes&key=" + encodeURIComponent(hostKey) + "&t=" + Date.now())).json();
+          if (!j.ok) throw new Error(j.error);
+          if (!Array.isArray(j.wishes)) throw new Error("請部署新版 Code.gs");
+          renderWishes(j.wishes);
+          $("wstatus").textContent = "";
+        } catch (err) {
+          $("wstatus").textContent = "同步失敗：" + err.message;
+        } finally {
+          wbusy = false;
+        }
+      }
+      $("wfull").onclick = () => $("full").onclick();
     </script>
   </body>
 </html>
