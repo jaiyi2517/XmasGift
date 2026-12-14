@@ -672,6 +672,43 @@
           animation: none;
         }
       }
+      #confirm {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: #23252899;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+      #confirm .win {
+        width: min(100%, 380px);
+        text-align: center;
+      }
+      #cImg {
+        width: 170px;
+        aspect-ratio: 1;
+        object-fit: cover;
+        margin-top: 20px;
+        border: var(--line);
+        box-shadow: var(--shadow);
+      }
+      #cTitle {
+        margin: 16px;
+        font: 900 26px/1.5 "Noto Serif TC", serif;
+      }
+      .actions {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        padding-bottom: 22px;
+      }
+      #cYes {
+        background: var(--brick);
+        color: var(--white);
+      }
     </style>
   </head>
   <body>
@@ -770,6 +807,20 @@
       <p id="empty">還沒有禮物，請隊員掃描 QR Code 報到！</p>
       <div id="wall"></div>
     </section>
+
+    <div id="confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle" hidden>
+      <div class="win">
+        <div class="bar">
+          <span>CONFIRM_OPEN</span><span aria-hidden="true">_ □ ×</span>
+        </div>
+        <img id="cImg" alt="禮物照片" referrerpolicy="no-referrer" />
+        <p id="cTitle"></p>
+        <div class="actions">
+          <button id="cNo">先不要</button>
+          <button id="cYes">確定開啟</button>
+        </div>
+      </div>
+    </div>
 
     <div id="modal" role="dialog" aria-modal="true" hidden>
       <div id="stage">
@@ -957,7 +1008,7 @@
         el.querySelector("img").src = g.image;
         tags(el.querySelector(".tags"), g.keywords);
         const item = { ...g, el };
-        el.onclick = () => openCard(item);
+        el.onclick = () => askOpen(item);
         cards.set(g.id, item);
         $("wall").append(el);
         return item;
@@ -1087,6 +1138,34 @@
               ($("status").textContent = "領取狀態尚未存檔，系統會自動重試。")
           );
       };
+
+      /* 開啟前確認，避免誤觸 */
+      let asking = null;
+      function askOpen(item) {
+        if (item.opened) return openCard(item); // 已領取的直接查看
+        asking = item;
+        $("cImg").src = item.image;
+        $("cTitle").textContent =
+          "要開啟 No." + String(item.id).padStart(2, "0") + " 嗎？";
+        $("confirm").hidden = false;
+        $("cNo").focus(); // 預設停在取消，誤按 Enter 也不會開啟
+      }
+      function closeAsk() {
+        $("confirm").hidden = true;
+        asking = null;
+      }
+      $("cNo").onclick = closeAsk;
+      $("cYes").onclick = () => {
+        const item = asking;
+        closeAsk();
+        if (item) openCard(item);
+      };
+      $("confirm").onclick = (e) => {
+        if (e.target === $("confirm")) closeAsk();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAsk();
+      });
 
       $("isHost").onchange = (e) => {
         const host = e.target.checked;
