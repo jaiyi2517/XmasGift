@@ -743,8 +743,8 @@
   </head>
   <body>
     <div class="tabrow" id="tabrow" role="tablist">
-    <button role="tab" id="tab1" aria-selected="true">[01] 🎁 交換禮物</button>
-    <button role="tab" id="tab2" aria-selected="false">[02] ⚾ 板凳區幹話牆</button>
+    <button type="button" role="tab" id="tab1" aria-selected="true">[01] 🎁 交換禮物</button>
+    <button type="button" role="tab" id="tab2" aria-selected="false">[02] ⚾ 板凳區幹話牆</button>
   </div>
 <main id="entry">
       <div class="win pass">
@@ -857,7 +857,7 @@
 
     <section id="tactic" hidden>
   <div class="win">
-    <div class="bar"><span>TACTICAL_WHITEBOARD.EXE</span><span id="wstatus" role="status"></span><button id="wfull">⛶ 全螢幕</button></div>
+    <div class="bar"><span>TACTICAL_WHITEBOARD.EXE</span><span id="wstatus" role="status"></span></div>
     <div class="field">
       <svg class="map" viewBox="0 0 1000 600" aria-hidden="true">
         <path d="M500 560L60 200Q500-130 940 200ZM500 530L330 390L500 250L670 390Z"/>
@@ -1244,7 +1244,7 @@
       $("hostForm").onsubmit = async (e) => {
         e.preventDefault();
         audio();
-        const btn = e.target.querySelector("button"),
+        const btn = e.target.querySelector(".wide"),
           key = $("pass").value;
         btn.disabled = true;
         $("hostMsg").textContent = "驗證中…";
@@ -1265,14 +1265,6 @@
           $("hostMsg").textContent = "無法登入：" + err.message;
           btn.disabled = false;
         }
-      };
-      $("full").onclick = () => {
-        if (document.fullscreenElement) return document.exitFullscreen();
-        const fail = () =>
-          ($("status").textContent =
-            "此嵌入框不允許全螢幕，請直接用瀏覽器開啟 index.html 或按 F11。");
-        const r = document.documentElement.requestFullscreen?.();
-        r ? r.catch(fail) : fail();
       };
       $("reload").onclick = sync;
 
@@ -1399,7 +1391,6 @@
           wbusy = false;
         }
       }
-      $("wfull").onclick = () => $("full").onclick();
     </script>
   </body>
 </html>
