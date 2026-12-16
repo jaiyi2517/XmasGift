@@ -739,16 +739,17 @@
 .wn .t{white-space:pre;font:900 min(calc(92cqw / var(--n,5)), 32cqw)/1.3 'Noto Serif TC',serif;letter-spacing:0}
 @keyframes breathe{50%{translate:0 -4px}}
 @keyframes blink{to{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.wn,.wn b{animation:none}}
+@media(prefers-reduced-motion:reduce){.wn,.wn b,.wn .to{animation:none}.wn .to{transform:translateX(-50%)}}
 .who{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:16px}
 .who label{margin:0;font-size:13px}
-.wn .to{position:absolute;left:-8%;top:-4%;z-index:2;min-width:40cqw;padding:3cqw 4cqw 13cqw;rotate:-9deg;display:flex;flex-direction:column;align-items:center;line-height:1.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M2 2H98V55L50 98L2 55Z' fill='%23F4F1EA' stroke='%23232528' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(1px 3px 3px #0006)}
-.wn .to::before{content:'';position:absolute;top:2.6cqw;left:calc(50% - 1.6cqw);width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--pine);border:1.5px solid var(--ink)}
-.wn .to::after{content:'';position:absolute;left:calc(50% - 1px);bottom:calc(100% - 3cqw);width:1.5px;height:12cqw;background:var(--paper);transform-origin:bottom;rotate:28deg}
-.wn .to i{margin-top:5cqw;font:700 4.8cqw var(--mono);font-style:normal;letter-spacing:.2em}
-.wn .to span{font:900 9.5cqw 'Noto Serif TC',serif;color:var(--brick);white-space:nowrap}
-.wn .pm{position:absolute;right:-7%;bottom:-3%;z-index:2;width:40cqw;aspect-ratio:1;display:grid;place-items:center;rotate:-14deg;border:.9cqw solid var(--brick);border-radius:50%;outline:.5cqw solid var(--brick);outline-offset:-3.4cqw;background:#F4F1EAe6;color:var(--brick);font:900 8.4cqw/1.2 'Noto Serif TC',serif;white-space:pre;text-align:center}
-.wn .pm::before{content:'';position:absolute;right:92%;top:30%;width:26cqw;height:13cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' fill='none' stroke='%23B5493A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M0 5Q8 0 15 5T30 5T45 5T60 5M0 15Q8 10 15 15T30 15T45 15T60 15M0 25Q8 20 15 25T30 25T45 25T60 25'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.7}
+.wn::before{z-index:3}
+.wn.ht{padding-top:23%}.wn.hs{padding-bottom:23%}
+.wn .to{position:absolute;left:50%;top:0;z-index:2;min-width:38cqw;padding:7cqw 4cqw 12cqw;display:flex;flex-direction:column;align-items:center;line-height:1.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M2 2H98V55L50 98L2 55Z' fill='%23F4F1EA' stroke='%23B5493A' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M9 9H91V52L50 89L9 52Z' fill='none' stroke='%23B5493A' stroke-opacity='.45' stroke-width='1' stroke-dasharray='3 3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(1px 3px 3px #0005);transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-50%) rotate(-5deg)}to{transform:translateX(-50%) rotate(5deg)}}
+.wn .to i{font:700 4.4cqw var(--mono);font-style:normal;letter-spacing:.25em;color:var(--brick)}
+.wn .to span{font:900 9cqw 'Noto Serif TC',serif;color:var(--brick);white-space:nowrap}
+.wn .pm{position:absolute;right:12%;bottom:7%;z-index:2;width:31cqw;aspect-ratio:1;display:grid;place-items:center;rotate:-12deg;border:1.1cqw solid var(--brick);border-radius:50%;outline:.6cqw solid var(--brick);outline-offset:-2.6cqw;color:var(--brick);mix-blend-mode:multiply;opacity:1;font:900 7cqw/1.2 'Noto Serif TC',serif;white-space:pre;text-align:center}
+.wn .pm::before{content:'';position:absolute;right:88%;top:32%;width:22cqw;height:11cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' fill='none' stroke='%23B5493A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M0 5Q8 0 15 5T30 5T45 5T60 5M0 15Q8 10 15 15T30 15T45 15T60 15M0 25Q8 20 15 25T30 25T45 25T60 25'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.85}
 </style>
   </head>
   <body>
@@ -1359,6 +1360,8 @@
         t.textContent = ls.join("\n");
         t.style.setProperty("--n", Math.max(...ls.map((l) => [...l].length)));
         el.append(t);
+        if (w.to) el.classList.add("ht");
+        if (w.sign) el.classList.add("hs");
         if (w.to) {
           const to = document.createElement("div");
           to.className = "to";
