@@ -712,7 +712,7 @@
     .tabrow{display:flex;gap:6px;width:100%;padding:10px 10px 0;background:var(--warm);border-bottom:var(--line)}
 .pass>.tabrow{width:auto;margin:0 -22px}
 #hostForm>.tabrow{width:auto;margin:-16px -18px 16px}
-.tabrow button{flex:1;max-width:260px;border-radius:10px 10px 0 0;border-bottom:0;box-shadow:none;background:var(--silver);font-size:14px;padding:8px 6px}
+.tabrow button{white-space:nowrap;letter-spacing:0;flex:1;max-width:260px;border-radius:10px 10px 0 0;border-bottom:0;box-shadow:none;background:var(--silver);font-size:14px;padding:8px 6px}
 .tabrow button[aria-selected=true]{background:var(--white);box-shadow:inset 0 4px 0 var(--brick)}
 #entry{padding-top:16px}
 #wishPad{overflow:visible;background:var(--paper)}
@@ -740,6 +740,15 @@
 @keyframes breathe{50%{translate:0 -4px}}
 @keyframes blink{to{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.wn,.wn b{animation:none}}
+.who{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:16px}
+.who label{margin:0;font-size:13px}
+.wn .to{position:absolute;left:-8%;top:-4%;z-index:2;min-width:40cqw;padding:3cqw 4cqw 13cqw;rotate:-9deg;display:flex;flex-direction:column;align-items:center;line-height:1.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M2 2H98V55L50 98L2 55Z' fill='%23F4F1EA' stroke='%23232528' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(1px 3px 3px #0006)}
+.wn .to::before{content:'';position:absolute;top:2.6cqw;left:calc(50% - 1.6cqw);width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--pine);border:1.5px solid var(--ink)}
+.wn .to::after{content:'';position:absolute;left:calc(50% - 1px);bottom:calc(100% - 3cqw);width:1.5px;height:12cqw;background:var(--paper);transform-origin:bottom;rotate:28deg}
+.wn .to i{margin-top:5cqw;font:700 4.8cqw var(--mono);font-style:normal;letter-spacing:.2em}
+.wn .to span{font:900 9.5cqw 'Noto Serif TC',serif;color:var(--brick);white-space:nowrap}
+.wn .pm{position:absolute;right:-7%;bottom:-3%;z-index:2;width:40cqw;aspect-ratio:1;display:grid;place-items:center;rotate:-14deg;border:.9cqw solid var(--brick);border-radius:50%;outline:.5cqw solid var(--brick);outline-offset:-3.4cqw;background:#F4F1EAe6;color:var(--brick);font:900 8.4cqw/1.2 'Noto Serif TC',serif;white-space:pre;text-align:center}
+.wn .pm::before{content:'';position:absolute;right:92%;top:30%;width:26cqw;height:13cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' fill='none' stroke='%23B5493A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M0 5Q8 0 15 5T30 5T45 5T60 5M0 15Q8 10 15 15T30 15T45 15T60 15M0 25Q8 20 15 25T30 25T45 25T60 25'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.7}
 </style>
   </head>
   <body>
@@ -810,6 +819,11 @@
     <div class="bar"><span>STICKY_NOTE.EXE</span><span aria-hidden="true">_ □ ×</span></div>
     <form id="wishForm">
       <div class="note" id="note"><textarea id="wish" rows="2" maxlength="10" placeholder="偷嗆隊友或是偷偷告白" aria-label="留言" autocomplete="off" required></textarea><small id="wcount">0 / 10</small></div>
+      <div class="who">
+        <label>點名隊友（選填）<input type="text" id="wto" list="roster" maxlength="8" placeholder="選名單或自己打" autocomplete="off"></label>
+        <label>署名（選填）<input type="text" id="wsign" maxlength="6" placeholder="例：板凳球員" autocomplete="off"></label>
+      </div>
+      <datalist id="roster"></datalist>
       <button class="wide" id="wsend">貼上戰術白板</button>
       <p id="wmsg" role="status"></p>
     </form>
@@ -1261,6 +1275,8 @@
 
       /* 頁籤與畫面切換 */
       const MAX_WISHES = 20;
+      const ROSTER = ["魏健祐", "洪峻恩", "蔡念瑾", "李承澔", "陳璽恩", "陳柏聿", "許宸銘", "羅少揚", "向星錏", "陳炘彤", "劉展霆", "楊竣淋", "洪睿臨", "陳柏宇", "莊宏澤", "陳睿澤", "何旻諺", "陳可晴", "范永佳", "黃泠銜", "黃睿妤", "才馨詠", "林羽柔", "張愷倪"];
+      $("roster").replaceChildren(...ROSTER.map((n) => Object.assign(document.createElement("option"), { value: n })));
       let tab = 1, registered = false;
       function view() {
         const open = !!hostKey, host = $("isHost").checked;
@@ -1296,26 +1312,27 @@
         e.preventDefault();
         const message = $("wish").value.trim();
         if (!message || $("wsend").disabled) return;
-        $("wsend").disabled = $("wish").readOnly = true;
+        $("wsend").disabled = $("wish").readOnly = $("wto").readOnly = $("wsign").readOnly = true;
         $("wmsg").textContent = "傳送中…";
         const fly = $("note").animate(
           [{ transform: "none", opacity: 1 }, { transform: "translateY(-70vh) rotate(9deg)", opacity: 0 }],
           { duration: 600, easing: "ease-in", fill: "forwards" }
         );
         try {
-          await post({ type: "wishes", action: "wish", message });
+          await post({ type: "wishes", action: "wish", message, to: $("wto").value.trim(), sign: $("wsign").value.trim() });
           for (let i = 2; i > 0; i--) {
             $("wmsg").textContent = `已成功貼上大螢幕！${i} 秒後可再貼一張`;
             await wait(1000);
           }
           $("wish").value = "";
+          $("wto").value = ""; // 署名保留，方便連續貼
           $("wish").oninput();
           $("wmsg").textContent = "";
         } catch (err) {
           $("wmsg").textContent = "沒貼成功：" + err.message + "。請再送一次。";
         }
         fly.cancel();
-        $("wsend").disabled = $("wish").readOnly = false;
+        $("wsend").disabled = $("wish").readOnly = $("wto").readOnly = $("wsign").readOnly = false;
       };
 
       /* 戰術白板 */
@@ -1342,6 +1359,19 @@
         t.textContent = ls.join("\n");
         t.style.setProperty("--n", Math.max(...ls.map((l) => [...l].length)));
         el.append(t);
+        if (w.to) {
+          const to = document.createElement("div");
+          to.className = "to";
+          const i = document.createElement("i"), n = document.createElement("span");
+          i.textContent = "TO"; n.textContent = w.to;
+          to.append(i, n); el.append(to);
+        }
+        if (w.sign) {
+          const pm = document.createElement("div"), c = [...w.sign], h = c.length > 3 ? Math.ceil(c.length / 2) : c.length;
+          pm.className = "pm";
+          pm.textContent = c.slice(0, h).join("") + (c.length > h ? "\n" + c.slice(h).join("") : "");
+          el.append(pm);
+        }
         el.style.setProperty("--r", ((w.id * 47) % 7) - 3 + "deg");
         el.style.setProperty("--y", ((w.id * 29) % 17) - 8 + "px");
         if (fresh) {
