@@ -733,7 +733,7 @@
 #wempty{position:relative;text-align:center;padding-top:30vh;font-weight:700;color:#f4f1eacc}
 .notes{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px 14px;padding:8px 8px}
 @media(max-width:700px){.notes{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:8px 0}.field{padding:24px 10px}}
-.rbox{display:flex;flex-wrap:wrap;gap:6px;max-height:32vh;overflow:auto;margin:-6px 0 16px;padding:8px;border:var(--line);border-radius:12px;background:var(--white)}
+.rbox{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-height:30vh;overflow:auto;overscroll-behavior:contain;padding:8px;border:var(--line);border-radius:12px;background:var(--white);box-shadow:var(--shadow)}
 .rbox button{padding:3px 11px;font-size:14px;letter-spacing:0;box-shadow:none}
 .wn{position:relative;display:grid;place-items:center;aspect-ratio:1;padding:16% 14%;border:1.5px solid #c9c2ae;border-radius:50%;box-shadow:0 8px 16px #0000004d,inset -6px -8px 14px #0000001a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23B5493A' stroke-opacity='.22' stroke-linecap='round'%3E%3Cpath d='M20 6Q44 50 20 94M80 6Q56 50 80 94' stroke-width='1.4' stroke-dasharray='4 4'/%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(circle at 35% 28%,#fff 0%,#f7f3ea 55%,#e6dfcc 100%);rotate:var(--r);margin-top:var(--y);container-type:inline-size;text-align:center;animation:breathe 4s ease-in-out infinite}
 .wn::before{content:'';position:absolute;top:-6px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 30%,#B5493A);box-shadow:0 0 0 1.5px var(--ink),1px 3px 4px #0006}
@@ -743,7 +743,9 @@
 @keyframes blink{to{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.wn,.wn b,.wn .to{animation:none}.wn .to{transform:translateX(-50%)}}
 .who{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:16px}
+.who{position:relative}
 .who label{margin:0;font-size:13px}
+.who input{font-size:16px}
 .wn::before{z-index:3}
 .wn.ht{padding-top:29%}.wn.hs{padding-bottom:23%}
 .wn .to{position:absolute;left:50%;top:0;z-index:2;min-width:48cqw;padding:6cqw 5cqw 12cqw;display:flex;flex-direction:column;align-items:center;line-height:1.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M2 2H98V55L50 98L2 55Z' fill='%23F4F1EA' stroke='%23B5493A' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M9 9H91V52L50 89L9 52Z' fill='none' stroke='%23B5493A' stroke-opacity='.45' stroke-width='1' stroke-dasharray='3 3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(1px 3px 3px #0005);transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite alternate}
@@ -828,8 +830,9 @@ body{padding-top:46px}
       <div class="who">
         <label>點名隊友（選填）<input type="text" id="wto" maxlength="8" placeholder="選名單或自己打" autocomplete="off"></label>
         <label>署名（選填）<input type="text" id="wsign" maxlength="6" placeholder="例：板凳球員" autocomplete="off"></label>
+        <div class="rbox" id="rbox" hidden></div>
       </div>
-      <div class="rbox" id="rbox" hidden></div>
+      
       <button class="wide" id="wsend">貼上戰術白板</button>
       <p id="wmsg" role="status"></p>
     </form>
@@ -1305,9 +1308,10 @@ body{padding-top:46px}
           b.onclick = () => { $("wto").value = n; rbox.hidden = true; };
           return b;
         }));
-        rbox.hidden = !list.length || (list.length === 1 && list[0] === q);
+        const hide = !list.length || (list.length === 1 && list[0] === q);
+        if (rbox.hidden !== hide) rbox.hidden = hide;
       }
-      $("wto").onfocus = () => { showRoster(); setTimeout(() => rbox.scrollIntoView({ block: "nearest" }), 300); };
+      $("wto").onfocus = showRoster;
       $("wto").oninput = showRoster;
       document.addEventListener("pointerdown", (e) => {
         if (!rbox.contains(e.target) && e.target !== $("wto")) rbox.hidden = true;
