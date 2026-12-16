@@ -732,6 +732,9 @@
 .field::before{content:'';position:absolute;inset:14px;border:1.5px dashed #f4f1ea40;border-radius:10px;pointer-events:none}
 #wempty{position:relative;text-align:center;padding-top:30vh;font-weight:700;color:#f4f1eacc}
 .notes{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px 14px;padding:8px 8px}
+@media(max-width:700px){.notes{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:8px 0}.field{padding:24px 10px}}
+.rbox{display:flex;flex-wrap:wrap;gap:6px;max-height:32vh;overflow:auto;margin:-6px 0 16px;padding:8px;border:var(--line);border-radius:12px;background:var(--white)}
+.rbox button{padding:3px 11px;font-size:14px;letter-spacing:0;box-shadow:none}
 .wn{position:relative;display:grid;place-items:center;aspect-ratio:1;padding:16% 14%;border:1.5px solid #c9c2ae;border-radius:50%;box-shadow:0 8px 16px #0000004d,inset -6px -8px 14px #0000001a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23B5493A' stroke-opacity='.22' stroke-linecap='round'%3E%3Cpath d='M20 6Q44 50 20 94M80 6Q56 50 80 94' stroke-width='1.4' stroke-dasharray='4 4'/%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(circle at 35% 28%,#fff 0%,#f7f3ea 55%,#e6dfcc 100%);rotate:var(--r);margin-top:var(--y);container-type:inline-size;text-align:center;animation:breathe 4s ease-in-out infinite}
 .wn::before{content:'';position:absolute;top:-6px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 30%,#B5493A);box-shadow:0 0 0 1.5px var(--ink),1px 3px 4px #0006}
 .wn b{position:absolute;top:6%;right:6%;padding:0 8px;background:var(--brick);color:#fff;border:var(--line);font:700 13px var(--mono);animation:blink .6s 6 alternate}
@@ -823,10 +826,10 @@ body{padding-top:46px}
     <form id="wishForm">
       <div class="note" id="note"><textarea id="wish" rows="2" maxlength="10" placeholder="偷嗆隊友或是偷偷告白" aria-label="留言" autocomplete="off" required></textarea><small id="wcount">0 / 10</small></div>
       <div class="who">
-        <label>點名隊友（選填）<input type="text" id="wto" list="roster" maxlength="8" placeholder="選名單或自己打" autocomplete="off"></label>
+        <label>點名隊友（選填）<input type="text" id="wto" maxlength="8" placeholder="選名單或自己打" autocomplete="off"></label>
         <label>署名（選填）<input type="text" id="wsign" maxlength="6" placeholder="例：板凳球員" autocomplete="off"></label>
       </div>
-      <datalist id="roster"></datalist>
+      <div class="rbox" id="rbox" hidden></div>
       <button class="wide" id="wsend">貼上戰術白板</button>
       <p id="wmsg" role="status"></p>
     </form>
@@ -1292,7 +1295,23 @@ body{padding-top:46px}
       /* 頁籤與畫面切換 */
       const MAX_WISHES = 40;
       const ROSTER = ["魏健祐", "洪峻恩", "蔡念瑾", "李承澔", "陳璽恩", "陳柏聿", "許宸銘", "羅少揚", "向星錏", "陳炘彤", "劉展霆", "楊竣淋", "洪睿臨", "陳柏宇", "莊宏澤", "陳睿澤", "何旻諺", "陳可晴", "范永佳", "黃泠銜", "黃睿妤", "才馨詠", "林羽柔", "張愷倪"];
-      $("roster").replaceChildren(...ROSTER.map((n) => Object.assign(document.createElement("option"), { value: n })));
+      const rbox = $("rbox");
+      function showRoster() {
+        const q = $("wto").value.trim(), list = ROSTER.filter((n) => !q || n.includes(q));
+        rbox.replaceChildren(...list.map((n) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = n;
+          b.onmousedown = (e) => e.preventDefault();
+          b.onclick = () => { $("wto").value = n; rbox.hidden = true; };
+          return b;
+        }));
+        rbox.hidden = !list.length || (list.length === 1 && list[0] === q);
+      }
+      $("wto").onfocus = () => { showRoster(); setTimeout(() => rbox.scrollIntoView({ block: "nearest" }), 300); };
+      $("wto").oninput = showRoster;
+      document.addEventListener("pointerdown", (e) => {
+        if (!rbox.contains(e.target) && e.target !== $("wto")) rbox.hidden = true;
+      });
       let tab = 1, registered = false;
       function view() {
         const open = !!hostKey, host = $("isHost").checked;
